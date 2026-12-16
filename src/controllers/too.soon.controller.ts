@@ -19,7 +19,8 @@ export const render = async (req: Request, res: Response, next: NextFunction): P
       canFileFromDate.setDate(canFileFromDate.getDate() - Number(process.env.TOO_SOON_DAYS_BEFORE_DUE_DATE));
       canFileFromDate.setHours(0, 0, 0, 0);
 
-      const formattedAccountsDueDate = formatDateForDisplay(company.accountsDue);
+      // accountsDue is already formatted for display by getCompanyProfile
+      const formattedAccountsDueDate = company.accountsDue;
       logger.info(`Company ${companyNumber} Too Soon - accountsDueDate = ${formattedAccountsDueDate}`);
       const formattedCanFileFromDate = formatDateForDisplay(canFileFromDate.toUTCString());
       logger.info(`Company ${companyNumber} Too Soon - canFileFromDate = ${formattedCanFileFromDate}`);
