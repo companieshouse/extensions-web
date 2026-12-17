@@ -150,10 +150,8 @@ const toError = (e: unknown): Error & { status?: unknown } => {
     return e;
   }
   if (e && typeof e === "object") {
-    const message: unknown = (e as { message?: unknown }).message;
-    const error: Error = Object.assign(new Error(), e);
-    error.message = typeof message === "string" ? message : JSON.stringify(e);
-    return error;
+    const message: string = "message" in e && typeof e.message === "string" ? e.message : JSON.stringify(e);
+    return Object.assign(new Error(message), e, { message });
   }
   return new Error(String(e));
 };
