@@ -63,7 +63,7 @@
   },
   "//": "overrides: force patched versions of transitive dependencies to fix security vulnerabilities - glob and minimatch (via jest, eslint, nodemon and ts-jest), node-forge (via sonarqube-scanner)",
   "overrides": {
-    "glob": "^13.0.7",
+    "glob": "^15.0.5",
     "node-forge": "^1.4.4",
     "minimatch": "^11.0.13"
   }
