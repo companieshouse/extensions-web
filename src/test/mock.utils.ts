@@ -143,6 +143,7 @@ export const getDummyCompanyProfile = (isOverdue: boolean, isActive): Extensions
       postCode: POST_CODE
     },
     accountsDue: ACCOUNTS_NEXT_DUE_DATE,
+    accountsDueRaw: ACCOUNTS_NEXT_DUE_DATE,
     isAccountsOverdue: isOverdue
   }
 };
@@ -165,6 +166,7 @@ export const getDummyCompanyProfileNoAccounts = (): ExtensionsCompanyProfile => 
       postCode: POST_CODE
     },
     accountsDue: "",
+    accountsDueRaw: "",
     isAccountsOverdue: true
   }
 };

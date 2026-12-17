@@ -90,5 +90,6 @@ const expectedProfile: ExtensionsCompanyProfile = {
     postCode: "post code",
   },
   accountsDue: "31 May 2020",
+  accountsDueRaw: "2020-05-31",
   isAccountsOverdue: false,
 };

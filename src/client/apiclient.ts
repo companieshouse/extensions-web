@@ -36,6 +36,8 @@ export interface ExtensionsCompanyProfile {
     postCode: string;
   };
   accountsDue: string;
+  // unformatted ISO date (YYYY-MM-DD) for date calculations, accountsDue is formatted for display
+  accountsDueRaw: string;
   accountingPeriodStartOn: string;
   accountingPeriodEndOn: string;
   isAccountsOverdue: boolean;
@@ -91,6 +93,7 @@ export const getCompanyProfile = async (companyNumber: string, token: string): P
     accountingPeriodEndOn: companyProfile.accounts.nextAccounts.periodEndOn,
     accountingPeriodStartOn: companyProfile.accounts.nextAccounts.periodStartOn,
     accountsDue: companyProfile.accounts.nextDue ? formatDateForDisplay(companyProfile.accounts.nextDue) : "",
+    accountsDueRaw: companyProfile.accounts.nextDue || "",
     address: {
       line_1: companyProfile.registeredOfficeAddress.addressLineOne,
       line_2: companyProfile.registeredOfficeAddress.addressLineTwo,

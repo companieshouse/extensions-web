@@ -5,6 +5,9 @@ import {ExtensionsCompanyProfile, getCompanyProfile} from "../client/apiclient";
 import * as templatePaths from "../model/template.paths";
 import * as errorMessages from "../model/error.messages";
 import {formatDateForDisplay} from "../client/date.formatter";
+import moment = require("moment");
+
+const ISO_DATE_FORMAT: string = "YYYY-MM-DD";
 
 export const render = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   const companyNumber: string = sessionService.getCompanyInContext(req.chSession);
@@ -14,15 +17,19 @@ export const render = async (req: Request, res: Response, next: NextFunction): P
       const token: string = req.chSession.accessToken() as string;
       const company: ExtensionsCompanyProfile = await getCompanyProfile(companyNumber, token);
 
-      // calculate the 'can file from date' to show on screen
-      const canFileFromDate: Date = new Date(company.accountsDue);
-      canFileFromDate.setDate(canFileFromDate.getDate() - Number(process.env.TOO_SOON_DAYS_BEFORE_DUE_DATE));
-      canFileFromDate.setHours(0, 0, 0, 0);
+      // calculate the 'can file from date' to show on screen, using the raw ISO date rather than the display string
+      const accountsDueDate: moment.Moment = moment(company.accountsDueRaw, ISO_DATE_FORMAT, true);
+      if (!accountsDueDate.isValid()) {
+        return next(new Error(`Too Soon - Company ${companyNumber} has no valid accounts due date`));
+      }
+      const canFileFromDate: string = accountsDueDate
+        .subtract(Number(process.env.TOO_SOON_DAYS_BEFORE_DUE_DATE), "days")
+        .format(ISO_DATE_FORMAT);
 
       // accountsDue is already formatted for display by getCompanyProfile
       const formattedAccountsDueDate = company.accountsDue;
       logger.info(`Company ${companyNumber} Too Soon - accountsDueDate = ${formattedAccountsDueDate}`);
-      const formattedCanFileFromDate = formatDateForDisplay(canFileFromDate.toUTCString());
+      const formattedCanFileFromDate = formatDateForDisplay(canFileFromDate);
       logger.info(`Company ${companyNumber} Too Soon - canFileFromDate = ${formattedCanFileFromDate}`);
 
       return res.render(templatePaths.TOO_SOON, {
