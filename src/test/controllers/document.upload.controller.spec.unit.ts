@@ -186,6 +186,23 @@ describe("document upload url tests", () => {
     expect(mockAddAttachment).toHaveBeenCalled();
   });
 
+  it("should render no file chosen error when file part has no filename", async () => {
+    const boundary = "testboundary";
+    const body = `--${boundary}\r\n` +
+      `Content-Disposition: form-data; name="file-upload"\r\n` +
+      `Content-Type: application/octet-stream\r\n\r\n` +
+      `abc\r\n` +
+      `--${boundary}--\r\n`;
+    const res = await request(app)
+      .post(pageURLs.EXTENSIONS_DOCUMENT_UPLOAD)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`])
+      .set("Content-Type", `multipart/form-data; boundary=${boundary}`)
+      .send(body);
+    expect(res.text).toContain("You must add a document");
+    expect(mockAddAttachment).not.toHaveBeenCalled();
+  });
+
   it("should error screen if apiclient throws error", async () => {
     mockAddAttachment.prototype.constructor.mockImplementationOnce(() => {
       throw new Error();

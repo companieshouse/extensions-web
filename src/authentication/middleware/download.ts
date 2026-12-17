@@ -47,7 +47,7 @@ const userCreatedTheRequest = async (userProfile: IUserProfile, req: Request): P
   const token: string = req.chSession.accessToken() as string;
 
   const fullRequest: ExtensionFullRequest =
-    await getFullRequest(req.params.companyId, token, req.params.requestId);
+    await getFullRequest(req.params.companyId as string, token, req.params.requestId as string);
 
   return userProfile && userProfile.id === fullRequest.created_by.id;
 };

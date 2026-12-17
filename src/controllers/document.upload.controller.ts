@@ -111,22 +111,24 @@ const addAttachment = async (req: Request,
       if (!fileStream.destroyed) { // if file ended normally
         const fileData: Buffer = Buffer.concat(chunkArray);
         logger.debug("Total bytes received for " + filename + " = " + fileData.length);
-        if (fileData.length === 0) {
+        if (fileData.length === 0 || !filename) {
           return await buildError(req, res, NO_FILE_CHOSEN, uploadResponder, currentReason);
         }
         try {
           await prepareAndSendAttachment(req, fileData, filename);
         } catch (e) {
+          const error: Error = e instanceof Error ? e : new Error(String(e));
+          const errorStatus: unknown = e && typeof e === "object" && "status" in e ? e.status : undefined;
           const userProfile = req.chSession.userProfile() as IUserProfile;
           logger.error(`User ${userProfile.id} has attempted to upload a ` +
             `file ${filename}, mime-type: ${mimeType} ` +
-            `of size ${fileData.length} bytes. The api has returned the error: ${e.message}`);
+            `of size ${fileData.length} bytes. The api has returned the error: ${error.message}`);
 
           // render errors in the view
-          if (e.status === 415) {
+          if (errorStatus === 415) {
             return await buildError(req, res, INVALID_MIME_TYPES, uploadResponder, currentReason);
           }
-          return uploadResponder.handleGenericError(res, e, next);
+          return uploadResponder.handleGenericError(res, error, next);
         }
         logger.debug("Successfully uploaded file " + filename);
         return uploadResponder.handleSuccess(req, res);
