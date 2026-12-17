@@ -117,15 +117,14 @@ const addAttachment = async (req: Request,
         try {
           await prepareAndSendAttachment(req, fileData, filename);
         } catch (e) {
-          const error: Error = e instanceof Error ? e : new Error(String(e));
-          const errorStatus: unknown = e && typeof e === "object" && "status" in e ? e.status : undefined;
+          const error: Error & { status?: unknown } = toError(e);
           const userProfile = req.chSession.userProfile() as IUserProfile;
           logger.error(`User ${userProfile.id} has attempted to upload a ` +
             `file ${filename}, mime-type: ${mimeType} ` +
             `of size ${fileData.length} bytes. The api has returned the error: ${error.message}`);
 
           // render errors in the view
-          if (errorStatus === 415) {
+          if (error.status === 415) {
             return await buildError(req, res, INVALID_MIME_TYPES, uploadResponder, currentReason);
           }
           return uploadResponder.handleGenericError(res, error, next);
@@ -143,6 +142,20 @@ const addAttachment = async (req: Request,
 // Gets max file size in MB rounded down to nearest whole number
 const getMaxFileSizeInMB = (maxSizeInBytes: number): number => {
   return Math.floor(maxSizeInBytes / (1024 * 1024));
+};
+
+// makeAPICall throws a plain object (message, status, data), so copy its properties onto a real Error
+const toError = (e: unknown): Error & { status?: unknown } => {
+  if (e instanceof Error) {
+    return e;
+  }
+  if (e && typeof e === "object") {
+    const message: unknown = (e as { message?: unknown }).message;
+    const error: Error = Object.assign(new Error(), e);
+    error.message = typeof message === "string" ? message : JSON.stringify(e);
+    return error;
+  }
+  return new Error(String(e));
 };
 
 const buildError = async (req: Request,
