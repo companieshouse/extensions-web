@@ -5,7 +5,7 @@ import {ExtensionsCompanyProfile, getCompanyProfile} from "../client/apiclient";
 import * as templatePaths from "../model/template.paths";
 import * as errorMessages from "../model/error.messages";
 import {formatDateForDisplay} from "../client/date.formatter";
-import moment = require("moment");
+import * as moment from "moment";
 
 const ISO_DATE_FORMAT: string = "YYYY-MM-DD";
 
