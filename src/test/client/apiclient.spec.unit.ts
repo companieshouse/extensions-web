@@ -89,6 +89,6 @@ const expectedProfile: ExtensionsCompanyProfile = {
     line_2: "line2",
     postCode: "post code",
   },
-  accountsDue: "31 May 2020",
+  accountsDue: "2020-05-31",
   isAccountsOverdue: false,
 };

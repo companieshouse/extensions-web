@@ -4,6 +4,7 @@ jest.mock("../../client/apiclient");
 
 
 import request = require("supertest");
+import moment = require("moment");
 
 import mockMiddlewares from "../mock.middleware";
 import app from "../../app";
@@ -272,7 +273,7 @@ describe("Too Soon To Apply tests", () => {
         1
     );
 
-    companyProfileTooEarly.accountsDue = tooEarlyAccountsDueDate.toDateString();
+    companyProfileTooEarly.accountsDue = moment(tooEarlyAccountsDueDate).format("YYYY-MM-DD");
     mockCompanyProfile.mockResolvedValue(companyProfileTooEarly);
 
     const response = await request(app)
@@ -303,7 +304,7 @@ describe("Too Soon To Apply tests", () => {
       );
 
       companyProfileTooEarly.accountsDue =
-        exactlyOnLimitAccountsDueDate.toDateString();
+        moment(exactlyOnLimitAccountsDueDate).format("YYYY-MM-DD");
 
       mockCompanyProfile.mockResolvedValue(companyProfileTooEarly);
 
@@ -338,7 +339,7 @@ describe("Too Soon To Apply tests", () => {
       );
 
       companyProfileTooEarly.accountsDue =
-        withinLimitAccountsDueDate.toDateString();
+        moment(withinLimitAccountsDueDate).format("YYYY-MM-DD");
 
       mockCompanyProfile.mockResolvedValue(companyProfileTooEarly);
 

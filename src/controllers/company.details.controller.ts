@@ -17,6 +17,7 @@ import {ExtensionRequestStatus} from "../model/extension.request.status";
 import Session from "../session/session";
 import {IExtensionRequest, IUserProfile} from "../session/types";
 import {MAX_EXTENSION_PERIOD_IN_MONTHS} from "../session/config";
+import {formatDateForDisplay, parseIsoDate} from "../client/date.formatter";
 
 export const route = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   const companyNumber: string = sessionService.getCompanyInContext(req.chSession);
@@ -65,7 +66,7 @@ export const confirmCompanyStartRequest = async (req: Request, res: Response, ne
       const isDueDatePassed = checkDueDate(company);
       if (company.isAccountsOverdue || isDueDatePassed) {
         return res.render(templatePaths.ACCOUNTS_OVERDUE, {
-          accountsDue: company.accountsDue,
+          accountsDue: company.accountsDue ? formatDateForDisplay(company.accountsDue) : "",
           templateName: templatePaths.ACCOUNTS_OVERDUE,
         });
       }
@@ -104,7 +105,7 @@ const isExtensionDueDateWithinLimit = (companyProfile: ExtensionsCompanyProfile)
     logger.debug(`Company ${companyProfile.companyNumber} due date not found`);
     return true;
   }
-  const dueDate: Date = new Date(dueDateString);
+  const dueDate: Date = parseIsoDate(dueDateString);
   const dueDateMinusLimitPeriod: Date = new Date(dueDate.setMonth(dueDate.getMonth() -
     parseInt(MAX_EXTENSION_PERIOD_IN_MONTHS, 10)));
   dueDateMinusLimitPeriod.setHours(0, 0, 0);
@@ -119,7 +120,7 @@ const isExtensionDueDateWithinLimit = (companyProfile: ExtensionsCompanyProfile)
 const checkDueDate = (company: ExtensionsCompanyProfile): boolean => {
   const currentDate: Date = new Date(Date.now());
   currentDate.setHours(0, 0, 0);
-  const dueDate: Date = new Date(company.accountsDue);
+  const dueDate: Date = parseIsoDate(company.accountsDue);
   dueDate.setHours(23, 59, 59);
   return dueDate < currentDate;
 };

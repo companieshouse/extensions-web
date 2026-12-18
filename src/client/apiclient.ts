@@ -35,6 +35,7 @@ export interface ExtensionsCompanyProfile {
     line_2: string;
     postCode: string;
   };
+  // ISO date (YYYY-MM-DD) - format with formatDateForDisplay before showing to the user
   accountsDue: string;
   accountingPeriodStartOn: string;
   accountingPeriodEndOn: string;
@@ -90,7 +91,7 @@ export const getCompanyProfile = async (companyNumber: string, token: string): P
   return {
     accountingPeriodEndOn: companyProfile.accounts.nextAccounts.periodEndOn,
     accountingPeriodStartOn: companyProfile.accounts.nextAccounts.periodStartOn,
-    accountsDue: companyProfile.accounts.nextDue ? formatDateForDisplay(companyProfile.accounts.nextDue) : "",
+    accountsDue: companyProfile.accounts.nextDue || "",
     address: {
       line_1: companyProfile.registeredOfficeAddress.addressLineOne,
       line_2: companyProfile.registeredOfficeAddress.addressLineTwo,

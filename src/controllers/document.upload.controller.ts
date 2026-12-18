@@ -111,22 +111,23 @@ const addAttachment = async (req: Request,
       if (!fileStream.destroyed) { // if file ended normally
         const fileData: Buffer = Buffer.concat(chunkArray);
         logger.debug("Total bytes received for " + filename + " = " + fileData.length);
-        if (fileData.length === 0) {
+        if (fileData.length === 0 || !filename) {
           return await buildError(req, res, NO_FILE_CHOSEN, uploadResponder, currentReason);
         }
         try {
           await prepareAndSendAttachment(req, fileData, filename);
         } catch (e) {
+          const error: Error & { status?: unknown } = toError(e);
           const userProfile = req.chSession.userProfile() as IUserProfile;
           logger.error(`User ${userProfile.id} has attempted to upload a ` +
             `file ${filename}, mime-type: ${mimeType} ` +
-            `of size ${fileData.length} bytes. The api has returned the error: ${e.message}`);
+            `of size ${fileData.length} bytes. The api has returned the error: ${error.message}`);
 
           // render errors in the view
-          if (e.status === 415) {
+          if (error.status === 415) {
             return await buildError(req, res, INVALID_MIME_TYPES, uploadResponder, currentReason);
           }
-          return uploadResponder.handleGenericError(res, e, next);
+          return uploadResponder.handleGenericError(res, error, next);
         }
         logger.debug("Successfully uploaded file " + filename);
         return uploadResponder.handleSuccess(req, res);
@@ -141,6 +142,28 @@ const addAttachment = async (req: Request,
 // Gets max file size in MB rounded down to nearest whole number
 const getMaxFileSizeInMB = (maxSizeInBytes: number): number => {
   return Math.floor(maxSizeInBytes / (1024 * 1024));
+};
+
+// makeAPICall throws a plain object (message, status, data), so copy its properties onto a real Error
+const toError = (e: unknown): Error & { status?: unknown } => {
+  if (e instanceof Error) {
+    return e;
+  }
+  if (e && typeof e === "object") {
+    const message: string = "message" in e && typeof e.message === "string" ? e.message : stringifyError(e);
+    return Object.assign(new Error(message), e, { message });
+  }
+  return new Error(String(e));
+};
+
+const UNSERIALISABLE_ERROR_MESSAGE: string = "Unserialisable error object";
+
+const stringifyError = (e: object): string => {
+  try {
+    return JSON.stringify(e) ?? UNSERIALISABLE_ERROR_MESSAGE;
+  } catch {
+    return UNSERIALISABLE_ERROR_MESSAGE;
+  }
 };
 
 const buildError = async (req: Request,

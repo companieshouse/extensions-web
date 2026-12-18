@@ -135,7 +135,7 @@ describe("check your answers url tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
     expect(res.text).toContain(EMAIL);
   });
 
@@ -166,7 +166,7 @@ describe("check your answers url tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
     expect(res.text).toContain(EMAIL);
   });
 

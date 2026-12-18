@@ -103,7 +103,7 @@ describe("company.details.controller tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return a company profile with no accounts date row if no date is found", async () => {
@@ -157,7 +157,7 @@ describe("company.details.controller tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return a overdue message when flag false but date has passed", async () => {
@@ -165,7 +165,7 @@ describe("company.details.controller tests", () => {
       mockUtils.getDummyCompanyProfile(false, true)
     );
 
-    const mockPresent: Date = new Date("2019-05-13");
+    const mockPresent: Date = new Date(2019, 4, 13);
     mockPresent.setHours(0, 0, 0);
     jest.spyOn(Date, "now").mockReturnValue(mockPresent.getTime());
 
@@ -184,7 +184,7 @@ describe("company.details.controller tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return a overdue message when both flag true and date has passed", async () => {
@@ -192,7 +192,7 @@ describe("company.details.controller tests", () => {
       mockUtils.getDummyCompanyProfile(false, true)
     );
 
-    const mockPresent: Date = new Date("2019-05-13");
+    const mockPresent: Date = new Date(2019, 4, 13);
     mockPresent.setHours(0, 0, 0);
     jest.spyOn(Date, "now").mockReturnValue(mockPresent.getTime());
 
@@ -211,7 +211,7 @@ describe("company.details.controller tests", () => {
     expect(res.text).toContain(mockUtils.LINE_1);
     expect(res.text).toContain(mockUtils.LINE_2);
     expect(res.text).toContain(mockUtils.POST_CODE);
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return the accounts overdue page when company accounts are overdue", async () => {
@@ -231,7 +231,7 @@ describe("company.details.controller tests", () => {
 
     expect(res.status).toEqual(200);
     expect(res.text).toContain("It's too late to apply for an extension");
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should not return the accounts overdue page when company accounts are not overdue", async () => {
@@ -251,14 +251,14 @@ describe("company.details.controller tests", () => {
 
     expect(res.status).toEqual(302);
     expect(res.text).not.toContain("It's too late to apply for an extension");
-    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return the accounts overdue page when company accounts are not overdue but due date has passed", async () => {
     mockCompanyProfile.mockResolvedValue(
       mockUtils.getDummyCompanyProfile(false, true)
     );
-    const mockPresent: Date = new Date("2019-05-13");
+    const mockPresent: Date = new Date(2019, 4, 13);
     mockPresent.setHours(0, 0, 0);
     jest.spyOn(Date, "now").mockReturnValue(mockPresent.getTime());
     const res = await request(app)
@@ -268,14 +268,14 @@ describe("company.details.controller tests", () => {
 
     expect(res.status).toEqual(200);
     expect(res.text).toContain("It's too late to apply for an extension");
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should return the accounts overdue page when company accounts are both overdue and due date has passed", async () => {
     mockCompanyProfile.mockResolvedValue(
       mockUtils.getDummyCompanyProfile(true, true)
     );
-    const mockPresent: Date = new Date("2019-05-13");
+    const mockPresent: Date = new Date(2019, 4, 13);
     mockPresent.setHours(0, 0, 0);
     jest.spyOn(Date, "now").mockReturnValue(mockPresent.getTime());
     const res = await request(app)
@@ -285,7 +285,19 @@ describe("company.details.controller tests", () => {
 
     expect(res.status).toEqual(200);
     expect(res.text).toContain("It's too late to apply for an extension");
-    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
+  });
+
+  it("should not show an invalid date on the accounts overdue page when company has no accounts due date", async () => {
+    mockCompanyProfile.mockResolvedValue(mockUtils.getDummyCompanyProfileNoAccounts());
+    const res = await request(app)
+      .post(EXTENSIONS_CONFIRM_COMPANY)
+      .set("referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`]);
+
+    expect(res.status).toEqual(200);
+    expect(res.text).toContain("It's too late to apply for an extension");
+    expect(res.text).not.toContain("Invalid date");
   });
 
   it("should not return the accounts overdue page when company accounts are not overdue and date is the same", async () => {
@@ -302,7 +314,7 @@ describe("company.details.controller tests", () => {
 
     expect(res.status).toEqual(302);
     expect(res.text).not.toContain("It's too late to apply for an extension");
-    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE);
+    expect(res.text).not.toContain(mockUtils.ACCOUNTS_NEXT_DUE_DATE_DISPLAY);
   });
 
   it("should show error screen if company number search throws an error", async () => {
@@ -346,14 +358,7 @@ describe("company.details.controller tests", () => {
       30,
       31
     ).toDateString();
-    dummyCompanyProfile.accountsDue = new Date(
-      2022,
-      1,
-      2,
-      1,
-      11,
-      10
-    ).toUTCString();
+    dummyCompanyProfile.accountsDue = "2022-02-02";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     const res = await request(app)
@@ -392,14 +397,7 @@ describe("company.details.controller tests", () => {
       15,
       3
     ).toDateString();
-    dummyCompanyProfile.accountsDue = new Date(
-      2022,
-      1,
-      1,
-      1,
-      30,
-      56
-    ).toUTCString();
+    dummyCompanyProfile.accountsDue = "2022-02-01";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     const res = await request(app)
@@ -438,14 +436,7 @@ describe("company.details.controller tests", () => {
       15,
       3
     ).toDateString();
-    dummyCompanyProfile.accountsDue = new Date(
-      2022,
-      1,
-      1,
-      1,
-      30,
-      56
-    ).toUTCString();
+    dummyCompanyProfile.accountsDue = "2022-02-01";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     mockGetRequest.mockReturnValueOnce(undefined);
@@ -479,14 +470,7 @@ describe("company.details.controller tests", () => {
       16,
       4
     ).toDateString();
-    dummyCompanyProfile.accountsDue = new Date(
-      2022,
-      1,
-      1,
-      5,
-      11,
-      34
-    ).toUTCString();
+    dummyCompanyProfile.accountsDue = "2022-02-01";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     const res = await request(app)

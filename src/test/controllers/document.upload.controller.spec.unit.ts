@@ -24,6 +24,7 @@ import {
   createHistoryIfNone,
 } from "../../services/session.service";
 import * as keys from "../../session/keys";
+import logger from "../../logger";
 
 const mockCacheService = (<unknown>loadSession) as jest.Mock<
   typeof loadSession
@@ -186,6 +187,40 @@ describe("document upload url tests", () => {
     expect(mockAddAttachment).toHaveBeenCalled();
   });
 
+  it("should render the 415 error when the API throws a circular object without a message", async () => {
+    const apiError: { status: number, data?: unknown } = { status: 415 };
+    apiError.data = apiError;
+    mockAddAttachment.prototype.constructor.mockImplementationOnce(() => {
+      throw apiError;
+    });
+
+    const response = await request(app)
+      .post(pageURLs.EXTENSIONS_DOCUMENT_UPLOAD)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`])
+      .attach("file-upload", path.join(__dirname + "/../client/files/text.txt"));
+
+    expect(response.status).toEqual(200);
+    expect(response.text).toContain(INVALID_MIME_TYPE);
+  });
+
+  it("should render no file chosen error when file part has no filename", async () => {
+    const boundary = "testboundary";
+    const body = `--${boundary}\r\n` +
+      `Content-Disposition: form-data; name="file-upload"\r\n` +
+      `Content-Type: application/octet-stream\r\n\r\n` +
+      `abc\r\n` +
+      `--${boundary}--\r\n`;
+    const res = await request(app)
+      .post(pageURLs.EXTENSIONS_DOCUMENT_UPLOAD)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`])
+      .set("Content-Type", `multipart/form-data; boundary=${boundary}`)
+      .send(body);
+    expect(res.text).toContain("You must add a document");
+    expect(mockAddAttachment).not.toHaveBeenCalled();
+  });
+
   it("should error screen if apiclient throws error", async () => {
     mockAddAttachment.prototype.constructor.mockImplementationOnce(() => {
       throw new Error();
@@ -204,6 +239,41 @@ describe("document upload url tests", () => {
     expect(mockRequest).toHaveBeenCalled();
     expect(mockCompanyContext).toHaveBeenCalled();
     expect(mockAddAttachment).toHaveBeenCalled();
+  });
+
+  it("should keep api error details when apiclient throws a plain object", async () => {
+    const loggerErrorSpy = jest.spyOn(logger, "error");
+    const apiError = {
+      data: [{ error: "file-transfer-api failure" }],
+      message: "Request failed with status code 500",
+      status: 500,
+    };
+    mockAddAttachment.prototype.constructor.mockImplementationOnce(() => {
+      throw apiError;
+    });
+    const res = await request(app)
+      .post(pageURLs.EXTENSIONS_DOCUMENT_UPLOAD)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`])
+      .attach(
+        "file-upload",
+        path.join(__dirname + "/../client/files/text.txt")
+      );
+    expect(res.status).toEqual(500);
+    expect(res.text).toContain(GENERIC_ERROR);
+
+    const loggedMessages: string[] = loggerErrorSpy.mock.calls.map((call) => String(call[0]));
+    expect(loggedMessages.some((msg) =>
+      msg.includes("The api has returned the error: Request failed with status code 500"))).toBe(true);
+    expect(loggedMessages.some((msg) => msg.includes("[object Object]"))).toBe(false);
+
+    const errorPassedToHandler = loggerErrorSpy.mock.calls
+      .map((call) => call[0])
+      .find((arg) => arg instanceof Error) as Error & { status?: number, data?: unknown };
+    expect(errorPassedToHandler.message).toEqual(apiError.message);
+    expect(errorPassedToHandler.status).toEqual(500);
+    expect(errorPassedToHandler.data).toEqual(apiError.data);
+    loggerErrorSpy.mockRestore();
   });
 
   it("should redirect when file uploaded", async () => {

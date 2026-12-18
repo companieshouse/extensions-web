@@ -63,6 +63,7 @@ describe("too.soon.controller tests", () => {
     process.env.TOO_SOON_DAYS_BEFORE_DUE_DATE = "273";
     const dummyCompanyProfile: ExtensionsCompanyProfile =
       mockUtils.getDummyCompanyProfile(false, true);
+    dummyCompanyProfile.accountsDue = "2019-05-12";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     const res = await request(app)
@@ -75,6 +76,19 @@ describe("too.soon.controller tests", () => {
     expect(res.text).toContain("12 August 2018");
     expect(res.text).toContain(TOO_SOON_MSG);
     expect(res.text).toContain(TOO_SOON_TITLE);
+  });
+
+  it("should show error screen if company has no accounts due date", async () => {
+    mockCompanyProfile.mockResolvedValue(mockUtils.getDummyCompanyProfileNoAccounts());
+
+    const res = await request(app)
+      .get(pageURLs.EXTENSIONS_TOO_SOON)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`]);
+
+    expect(res.status).toEqual(500);
+    expect(res.text).not.toContain("Invalid date");
+    expect(res.text).toContain(ERROR_MSG);
   });
 
   it("should show error screen if company number search throws an error", async () => {
