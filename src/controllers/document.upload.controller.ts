@@ -150,10 +150,18 @@ const toError = (e: unknown): Error & { status?: unknown } => {
     return e;
   }
   if (e && typeof e === "object") {
-    const message: string = "message" in e && typeof e.message === "string" ? e.message : JSON.stringify(e);
+    const message: string = "message" in e && typeof e.message === "string" ? e.message : stringifyError(e);
     return Object.assign(new Error(message), e, { message });
   }
   return new Error(String(e));
+};
+
+const stringifyError = (e: object): string => {
+  try {
+    return JSON.stringify(e) ?? String(e);
+  } catch {
+    return String(e);
+  }
 };
 
 const buildError = async (req: Request,

@@ -187,6 +187,23 @@ describe("document upload url tests", () => {
     expect(mockAddAttachment).toHaveBeenCalled();
   });
 
+  it("should render the 415 error when the API throws a circular object without a message", async () => {
+    const apiError: { status: number, data?: unknown } = { status: 415 };
+    apiError.data = apiError;
+    mockAddAttachment.prototype.constructor.mockImplementationOnce(() => {
+      throw apiError;
+    });
+
+    const response = await request(app)
+      .post(pageURLs.EXTENSIONS_DOCUMENT_UPLOAD)
+      .set("Referer", "/")
+      .set("Cookie", [`${COOKIE_NAME}=123`])
+      .attach("file-upload", path.join(__dirname + "/../client/files/text.txt"));
+
+    expect(response.status).toEqual(200);
+    expect(response.text).toContain(INVALID_MIME_TYPE);
+  });
+
   it("should render no file chosen error when file part has no filename", async () => {
     const boundary = "testboundary";
     const body = `--${boundary}\r\n` +
