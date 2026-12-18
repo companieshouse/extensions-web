@@ -156,11 +156,13 @@ const toError = (e: unknown): Error & { status?: unknown } => {
   return new Error(String(e));
 };
 
+const UNSERIALISABLE_ERROR_MESSAGE: string = "Unserialisable error object";
+
 const stringifyError = (e: object): string => {
   try {
-    return JSON.stringify(e) ?? String(e);
+    return JSON.stringify(e) ?? UNSERIALISABLE_ERROR_MESSAGE;
   } catch {
-    return String(e);
+    return UNSERIALISABLE_ERROR_MESSAGE;
   }
 };
 
