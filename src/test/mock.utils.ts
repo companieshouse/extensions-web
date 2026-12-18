@@ -16,6 +16,7 @@ export const LINE_1 = "123";
 export const LINE_2 = "street";
 export const POST_CODE = "CF1 123";
 export const ACCOUNTS_NEXT_DUE_DATE = "2019-05-12";
+export const ACCOUNTS_NEXT_DUE_DATE_DISPLAY = "12 May 2019";
 export const ACCESS_TOKEN = "KGGGUYUYJHHVK1234";
 export const EMAIL = "demo@ch.gov.uk";
 
@@ -143,7 +144,6 @@ export const getDummyCompanyProfile = (isOverdue: boolean, isActive): Extensions
       postCode: POST_CODE
     },
     accountsDue: ACCOUNTS_NEXT_DUE_DATE,
-    accountsDueRaw: ACCOUNTS_NEXT_DUE_DATE,
     isAccountsOverdue: isOverdue
   }
 };
@@ -166,7 +166,6 @@ export const getDummyCompanyProfileNoAccounts = (): ExtensionsCompanyProfile => 
       postCode: POST_CODE
     },
     accountsDue: "",
-    accountsDueRaw: "",
     isAccountsOverdue: true
   }
 };

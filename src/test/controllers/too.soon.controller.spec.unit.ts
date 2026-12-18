@@ -63,9 +63,7 @@ describe("too.soon.controller tests", () => {
     process.env.TOO_SOON_DAYS_BEFORE_DUE_DATE = "273";
     const dummyCompanyProfile: ExtensionsCompanyProfile =
       mockUtils.getDummyCompanyProfile(false, true);
-    // getCompanyProfile returns accountsDue already formatted for display
-    dummyCompanyProfile.accountsDue = "12 May 2019";
-    dummyCompanyProfile.accountsDueRaw = "2019-05-12";
+    dummyCompanyProfile.accountsDue = "2019-05-12";
     mockCompanyProfile.mockResolvedValue(dummyCompanyProfile);
 
     const res = await request(app)

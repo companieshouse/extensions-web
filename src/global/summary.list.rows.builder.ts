@@ -2,6 +2,7 @@ import {ExtensionsCompanyProfile} from "../client/apiclient";
 import {Request} from "express";
 import {ISignInInfo, IUserProfile} from "../session/types";
 import * as keys from "../session/keys";
+import {formatDateForDisplay} from "../client/date.formatter";
 
 export function buildCompanySummaryListRows(company: ExtensionsCompanyProfile, isCompanyNameRequired: boolean,
                                             isEmailRequired: boolean, req: Request, isDueDatePassed?: boolean) {
@@ -23,7 +24,7 @@ export function buildCompanySummaryListRows(company: ExtensionsCompanyProfile, i
   );
 
   if (company.accountsDue) {
-    let accountsOverdueHTML = company.accountsDue;
+    let accountsOverdueHTML = formatDateForDisplay(company.accountsDue);
     if (company.isAccountsOverdue || isDueDatePassed) {
       accountsOverdueHTML = accountsOverdueHTML + "<br/><span class=\"govuk-!-font-weight-bold\">Your accounts are overdue</span>";
     }

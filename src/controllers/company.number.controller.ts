@@ -1,6 +1,7 @@
 import {NextFunction, Request, Response} from "express";
 import {check, validationResult, ValidationError} from "express-validator";
 import {ExtensionsCompanyProfile, getCompanyProfile} from "../client/apiclient";
+import {parseIsoDate} from "../client/date.formatter";
 import logger from "../logger";
 import * as errorMessages from "../model/error.messages";
 import {createGovUkErrorData, GovUkErrorData} from "../model/govuk.error.data";
@@ -109,7 +110,7 @@ const isTooSoonToApply = ({accountsDue, companyNumber}): boolean => {
   const currentDate = new Date(Date.now());
   currentDate.setHours(0, 0, 0, 0);
 
-  const dueDate: Date = new Date(accountsDue);
+  const dueDate: Date = parseIsoDate(accountsDue);
   dueDate.setDate(dueDate.getDate() - daysFromToday);
   dueDate.setHours(0, 0, 0, 0);
   logger.debug(`${companyNumber} Due date after subtraction = ${dueDate.toString()}`);
